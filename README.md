@@ -2,5 +2,5 @@
 
 Make printable hiragana and katakana word searches with answer sheets. Everything runs in your browser.
 
-- Use it: https://mochizuki0504-oss.github.io/kana-word-search/
+- Use it: https://readrealjapan.pages.dev/
 - 24-puzzle PDF: https://readrealjapan.gumroad.com/l/kana-word-search
