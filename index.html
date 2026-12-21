@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kana Word Search Maker – printable hiragana & katakana puzzles</title><meta name="description" content="Make printable hiragana and katakana word searches with answer sheets. Pick a theme or type your own words."><style>:root{--ink:#1d2433;--sub:#5b6475;--line:#c9ced8;--ac:#b3402a;--bg:#f6f4ef}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.55 "Avenir Next","Segoe UI",Roboto,"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+.sheet{background:#fff;width:7.5in;height:9.9in;margin:0 auto;display:flex;flex-direction:column;page-break-after:always;break-after:page;overflow:hidden}
+.sheet:last-child{page-break-after:auto;break-after:auto}
+.sheet h2{font-size:25px;margin:0;letter-spacing:-.01em}.meta{color:var(--sub);font-size:13px;margin:2px 0 12px}
+.grid{display:grid;margin:0 auto;border:1.5px solid var(--ink);width:var(--w);height:var(--w)}
+.grid span{display:flex;align-items:center;justify-content:center;border:.5px solid var(--line);font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;line-height:1}
+.grid .on{background:#f6d9cf;font-weight:700}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:9px 30px;margin-top:16px;font-size:14px}
+.words div{display:flex;align-items:flex-end;gap:8px}.words b{font-weight:600}.words i{font-style:normal;color:var(--sub);font-size:12.5px}
+.words u{flex:1;border-bottom:1px solid var(--sub);text-decoration:none;min-width:1.1in;height:24px;text-align:center;font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+.foot{margin-top:auto;font-size:11px;color:var(--sub);display:flex;justify-content:space-between}
+@page{size:letter;margin:.5in}
+
+.ui{max-width:7.5in;margin:0 auto;padding:28px 16px}h1{font-size:30px;line-height:1.2;margin:0 0 6px}.ui p{margin:0 0 18px;color:var(--sub)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}label{font-weight:600;font-size:14px}select,textarea,input[type=number]{display:block;width:100%;font:inherit;padding:9px;border:1px solid #9aa2b1;border-radius:6px;background:#fff;color:var(--ink);margin-top:4px}
+.c{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0}.c label{font-weight:500}button{font:inherit;font-weight:600;padding:10px 18px;border-radius:6px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}#err{color:#a11d1d;font-weight:600;min-height:1.5em;margin:10px 0}#out .sheet{padding:.3in;margin-bottom:24px;max-width:100%}
+@media screen and (max-width:760px){#out .sheet{width:100%;height:auto}#out .grid{width:min(100%,86vw);height:min(86vw,var(--w));font-size:4.4vw!important}.words{grid-template-columns:1fr}.foot{margin-top:20px}}
+.buy{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:6px;background:#fff;padding:14px 16px;margin-bottom:20px}.buy div{flex:1 1 280px}.buy strong,.buy span{display:block}.buy span{color:var(--sub);font-size:14px}.buy a{color:var(--ac);font-weight:600;padding:10px 0}
+@media print{body{background:#fff}.ui{display:none}#out .sheet{padding:0;margin:0 auto;height:9.8in}#out .sheet:last-child{break-after:auto}}</style></head><body>
+<main><div class="ui"><h1>Kana Word Search Maker</h1><p>Printable hiragana and katakana puzzles with answer sheets. Your words stay in your browser.</p>
+<div class="f"><label>Theme<select id="t"></select></label><label>Grid<select id="n"><option value="8">8 × 8</option><option value="10" selected>10 × 10</option><option value="12">12 × 12</option><option value="15">15 × 15</option></select></label><label>Puzzle number<input id="s" type="number" min="1" max="999999" value="1"></label></div>
+<div id="own" hidden style="margin-top:14px"><label>Your words, one per line: kana = English<textarea id="w" rows="6">すし = sushi
+ラーメン = ramen
+おにぎり = rice ball</textarea></label></div>
+<div class="c"><label><input type="checkbox" id="r" checked> Show romaji</label><label><input type="checkbox" id="k"> Show kana (easier)</label><label><input type="checkbox" id="d"> Diagonal words (harder)</label></div>
+<button class="p" id="print">Print or save as PDF</button> <button id="next">Next puzzle</button><p id="err" role="alert"></p><aside class="buy"><div><strong>Want more themes?</strong><span>This free maker has 6. The printable PDF has 24 themed puzzles, 240 everyday words and all the answers. $4.99.</span></div><a href="https://readrealjapan.gumroad.com/l/kana-word-search" target="_blank" rel="noopener">See the PDF</a></aside></div><div id="out"></div></main>
+<script>// かな単語さがし：語彙・ローマ字・盤面づくり（ブラウザと Node の両方で使う）
+(function(g){
+const T={
+"Animals|H":"いぬ=dog;ねこ=cat;うさぎ=rabbit;きつね=fox;たぬき=raccoon dog;くじら=whale;ひつじ=sheep;にわとり=chicken;かめ=turtle;ことり=small bird",
+"Food & Drink|H":"ごはん=rice, meal;おちゃ=green tea;みず=water;さかな=fish;たまご=egg;とうふ=tofu;やさい=vegetable;くだもの=fruit;しお=salt;みそしる=miso soup",
+"At the Station|H":"えき=station;きっぷ=ticket;かいさつ=ticket gate;でんしゃ=train;ちかてつ=subway;でぐち=exit;いりぐち=entrance;のりば=boarding area;しんかんせん=bullet train;せき=seat",
+"At a Cafe|K":"コーヒー=coffee;ミルク=milk;ケーキ=cake;サンドイッチ=sandwich;ジュース=juice;ココア=cocoa;トースト=toast;メニュー=menu;ストロー=straw;アイスティー=iced tea",
+"Convenience Store|K":"レジ=cash register;ポイントカード=loyalty card;アイス=ice cream;パン=bread;コピー=photocopy;サラダ=salad;スプーン=spoon;チョコ=chocolate;ティッシュ=tissues;トイレ=restroom",
+"Sports|K":"サッカー=soccer;テニス=tennis;バスケ=basketball;スキー=skiing;ゴルフ=golf;ボール=ball;チーム=team;ランニング=running;プール=swimming pool;スタジアム=stadium",
+};
+const themes=Object.entries(T).map(([k,v])=>{const[n,s]=k.split("|");return{name:n,script:s,words:v.split(";").map(x=>{const i=x.indexOf("=");return{k:x.slice(0,i),e:x.slice(i+1)}})}});
+const toH=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const R={};("あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ゔvu ぁa ぃi ぅu ぇe ぉo ゃya ゅyu ょyo").split(" ").forEach(x=>R[x[0]]=x.slice(1));
+const Y={"てぃ":"ti","でぃ":"di","ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo","ちぇ":"che","しぇ":"she","じぇ":"je","うぃ":"wi","うぇ":"we","うぉ":"wo","とぅ":"tu","どぅ":"du","でゅ":"dyu"};
+function romaji(w){const h=toH(w);let o="",dbl=false;for(let i=0;i<h.length;i++){const c=h[i];if(c==="っ"){dbl=true;continue}
+ if(c==="ー"){o+=o.slice(-1);continue}let r=Y[h.substr(i,2)];if(r)i++;else if("ゃゅょ".includes(h[i+1]||"_")){const b=R[c],v={ゃ:"a",ゅ:"u",ょ:"o"}[h[i+1]];r=/^(shi|chi|ji)$/.test(b)?b.slice(0,-1)+v:b.slice(0,-1)+"y"+v;i++}else r=R[c]||c;
+ if(c==="ん"&&/^[あいうえおやゆよ]/.test(h[i+1]||""))r="n'";
+ if(dbl){r=(r.startsWith("ch")?"t":r[0])+r;dbl=false}o+=r}return o}
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const BAD=["しね","ころす","ばか","あほ","くそ","ちんこ","ちんぽ","まんこ","うんこ","おっぱい","きちがい","れいぷ","せっくす","えっち","でぶ","ぶす","ころし","じさつ","やく ざ".replace(" ",""),"おかす","ちび","はげ","しにん","うんち","ちんちん","きんたま","ふぁっく"];
+const DIR=[[0,1],[1,0]],ALL=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+function count(G,w,dirs){const n=G.length;let c=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++)for(const[dy,dx]of dirs){let k=0;while(k<w.length&&y+dy*k>=0&&y+dy*k<n&&x+dx*k>=0&&x+dx*k<n&&G[y+dy*k][x+dx*k]===w[k])k++;if(k===w.length)c++}return c}
+function make(words,size,seed,diag){const dirs=diag?[...DIR,[1,1]]:DIR;const ws=[...new Set(words.map(w=>w.k))];
+ if(!ws.length)return{error:"Please add at least one word."};
+ const bad=ws.find(w=>!/^[ぁ-ゖァ-ヺー]+$/.test(w));if(bad)return{error:`"${bad}" is not hiragana or katakana only.`};
+ const long=ws.find(w=>w.length>size);if(long)return{error:`"${long}" is longer than the grid. Choose a larger grid.`};
+ const sub=ws.find(a=>ws.some(b=>a!==b&&b.includes(a)));if(sub)return{error:`"${sub}" is also hidden inside another word. Please remove one of them.`};
+ const kata=ws.filter(w=>/[ァ-ヺ]/.test(w)).length*2>=ws.length;
+ const pool=[...ws.join("").replace(/[ーッっャュョゃゅょァィゥェォぁぃぅぇぉ]/g,"")].concat([...(kata?"アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン":"あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわん")]);
+ const r=rng(seed);for(let t=0;t<600;t++){const G=Array.from({length:size},()=>Array(size).fill("")),pos=[];let ok=true;
+  for(const w of [...ws].sort((a,b)=>b.length-a.length)){const c=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++)for(const d of dirs){let k=0;for(;k<w.length;k++){const Y=y+d[0]*k,X=x+d[1]*k;if(Y>=size||X>=size||(G[Y][X]&&G[Y][X]!==w[k]))break}if(k===w.length)c.push([y,x,d])}
+   if(!c.length){ok=false;break}const[y,x,d]=c[Math.floor(r()*c.length)];[...w].forEach((ch,k)=>G[y+d[0]*k][x+d[1]*k]=ch);pos.push({w,y,x,d})}
+  if(!ok)continue;const fill=[];G.forEach((a,y)=>a.forEach((c,x)=>c||fill.push([y,x])));
+  for(let u=0;u<40;u++){fill.forEach(([y,x])=>G[y][x]=pool[Math.floor(r()*pool.length)]);const H=G.map(a=>a.map(toH));
+   if(ws.every(w=>count(G,w,dirs)===(w.length===1?count(G,w,dirs):1))&&BAD.every(b=>ws.some(w=>toH(w).includes(b))||!count(H,b,ALL)))return{grid:G,pos,seed}}}
+ return{error:"Could not fit all the words. Choose a larger grid or fewer words."}}
+g.Kana={themes,romaji,make,count,toH,BAD,DIR,ALL};if(typeof module!=="undefined")module.exports=g.Kana;
+})(typeof window!=="undefined"?window:globalThis);
+(function(g){const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function grid(r,w,ans){const n=r.grid.length,on=new Set();if(ans)r.pos.forEach(p=>[...p.w].forEach((_,k)=>on.add((p.y+p.d[0]*k)+","+(p.x+p.d[1]*k))));
+return `<div class="grid" style="--w:${w}in;grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr);font-size:${w*96/n*.52}px">`+r.grid.map((a,y)=>a.map((c,x)=>`<span${on.has(y+","+x)?' class="on"':""}>${c}</span>`).join("")).join("")+"</div>"}
+function sheet(title,words,r,o){o=o||{};const K=g.Kana||o.K;const a=o.answer;
+return `<section class="sheet"><h2>${esc(title)}${a?" — answers":""}</h2><p class="meta">${a?"Shaded squares show the words.":"Write each word in kana, then find it in the grid. Words read left to right or top to bottom"+(o.diag?", or diagonally down.":".")}</p>${grid(r,o.w||5.6,a)}<div class="words">`+words.map(w=>`<div><b>${esc(w.e||"")}</b>${o.romaji===false&&!a?"":`<i>${K.romaji(w.k)}</i>`}<u>${a||o.kana?w.k:""}</u></div>`).join("")+`</div><div class="foot"><span>${esc(o.foot||"Kana Word Search")}</span><span>${esc(o.right||"")}</span></div></section>`}
+g.KanaRender={sheet,grid};if(typeof module!=="undefined")module.exports=g.KanaRender})(typeof window!=="undefined"?window:globalThis);
+</script><script>
+const $=i=>document.getElementById(i);["H","K"].forEach(s=>{const g=document.createElement("optgroup");g.label=s==="H"?"Hiragana":"Katakana";Kana.themes.forEach((t,i)=>{if(t.script===s)g.append(new Option(t.name,i))});$("t").append(g)});$("t").append(new Option("My own words","own"));
+function go(){const own=$("t").value==="own";$("own").hidden=!own;const t=own?{name:"My Words",words:$("w").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/[=＝]/);return{k:p[0].trim(),e:(p[1]||"").trim()}})}:Kana.themes[$("t").value];
+const r=Kana.make(t.words,+$("n").value,+$("s").value||1,$("d").checked);$("err").textContent=r.error||"";$("print").disabled=!!r.error;if(r.error){$("out").innerHTML="";return}
+const o={foot:"Free puzzle maker by Read Real Japan · readrealjapan.gumroad.com",diag:$("d").checked,romaji:$("r").checked,kana:$("k").checked,right:"No. "+$("s").value,w:own&&t.words.length>14?4.6:5.6};$("out").innerHTML=KanaRender.sheet(t.name,t.words,r,o)+KanaRender.sheet(t.name,t.words,r,{...o,answer:true})}
+["t","n","s","r","k","d"].forEach(i=>$(i).addEventListener("change",go));$("w").addEventListener("input",go);$("next").onclick=()=>{$("s").value=(+$("s").value||0)+1;go()};$("print").onclick=()=>window.print();go();
+</script></body></html>
